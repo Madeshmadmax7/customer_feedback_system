@@ -1,25 +1,25 @@
 # AI Usage Log — Process Audit Trail
 
 **Date of Execution**: 2026-06-13  
-**Processing Duration**: 17.04 seconds  
-**AI Quality Validation Score**: 78.4/100  
+**Processing Duration**: 115.21 seconds  
+**AI Quality Validation Score**: 74.5/100  
 
 ---
 
 ## Phase 1: Ingestion & Pre-Validation
 - **Source File Path**: `data\raw\customer_feedback_raw.csv`
-- **Initial Row Count**: 1834
+- **Initial Row Count**: 1382
 - **Initial Verification**: Standard structural integrity checked. No columns missing.
 
 ---
 
 ## Phase 2: Data Preprocessing & Sanitization
-- **Empty Rows Removed**: 25
-- **Emoji-only Feedbacks Removed**: 4
+- **Empty Rows Removed**: 3
+- **Emoji-only Feedbacks Removed**: 3
 - **Punctuation-only Feedbacks Removed**: 0
-- **Test/Gibberish Removed**: 37
-- **Deduplicated Rows**: 71
-- **Total Quarantined**: 66
+- **Test/Gibberish Removed**: 27
+- **Deduplicated Rows**: 102
+- **Total Quarantined**: 33
 - **Deduplication Strategy**: Duplicate checked on key: `(timestamp, source, rating, text_cleaned)` (lowercase).
 
 ---
@@ -43,11 +43,11 @@
 ## Phase 4: Model Execution & Quality scorecard
 
 ### Model Output Metrics
-- **Sarcastic Reviews Corrected**: 56
-- **Low Confidence Predictions**: 41.6%
+- **Sarcastic Reviews Corrected**: 22
+- **Low Confidence Predictions**: 39.5%
 - **Agreement rate (Rating vs Sentiment)**: 100.0%
-- **Precision estimate (Sarcasm precision)**: 69.6%
-- **Records Flagged for Manual Review**: 718
+- **Precision estimate (Sarcasm precision)**: 54.50000000000001%
+- **Records Flagged for Manual Review**: 500
 
 ---
 

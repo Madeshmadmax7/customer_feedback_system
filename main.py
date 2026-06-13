@@ -89,6 +89,36 @@ try:
 except ImportError:
     pass
 
+# Semantic Category Prototypes for NLP classification
+CATEGORY_PROTOTYPES = {
+    "Billing": "refund, payment issue, charged twice, billing problem",
+    "App Bug": "application crash, login issue, app failure",
+    "Delivery": "late order, food arrived cold, delivery issue",
+    "Staff-Support": "support team, rude staff, customer service",
+    "Other": "general feedback, suggestion, praise"
+}
+
+_st_model = None
+_prototype_embeddings = None
+
+def get_sentence_transformer_model():
+    global _st_model
+    if _st_model is None:
+        from sentence_transformers import SentenceTransformer
+        _st_model = SentenceTransformer("all-MiniLM-L6-v2")
+    return _st_model
+
+def get_prototype_embeddings():
+    global _prototype_embeddings
+    if _prototype_embeddings is None:
+        model = get_sentence_transformer_model()
+        categories = list(CATEGORY_PROTOTYPES.keys())
+        descriptions = [CATEGORY_PROTOTYPES[cat] for cat in categories]
+        embeddings = model.encode(descriptions, convert_to_tensor=True)
+        _prototype_embeddings = {cat: emb for cat, emb in zip(categories, embeddings)}
+    return _prototype_embeddings
+
+
 # ──────────────────────────────────────────────
 # HELPER PARSING & CLEANING FUNCTIONS
 # ──────────────────────────────────────────────
@@ -480,6 +510,221 @@ def classify_category(text):
     else:
         return "Other"
 
+def classify_category_nlp_hybrid(text, rating=None, threshold=0.4):
+    """
+    Classify feedback text into category using Sentence Transformers semantic similarity.
+    Falls back to the keyword-based classifier if the highest similarity is below the threshold.
+    """
+    text_cleaned = text.strip() if text else ""
+    if not text_cleaned:
+        return "Other", 0.0, "Rule-Based"
+    
+    confidence = 0.0
+    try:
+        from sentence_transformers import util
+        model = get_sentence_transformer_model()
+        proto_embeddings = get_prototype_embeddings()
+        
+        # Encode target text
+        text_emb = model.encode(text_cleaned, convert_to_tensor=True)
+        
+        # Calculate similarities
+        similarities = {}
+        for cat, proto_emb in proto_embeddings.items():
+            sim = float(util.cos_sim(text_emb, proto_emb).item())
+            similarities[cat] = sim
+            
+        # Get category with highest similarity
+        best_cat = max(similarities, key=similarities.get)
+        confidence = similarities[best_cat]
+        
+        if confidence >= threshold:
+            return best_cat, confidence, "NLP"
+            
+    except Exception as e:
+        pass
+        
+    # Fallback to Rule-Based Classifier
+    rule_cat = classify_category(text_cleaned)
+    if rule_cat != "Other":
+        method = "Rule-Based"
+    else:
+        method = "Hybrid"
+        
+    return rule_cat, confidence, method
+
+def calculate_revenue_risk(text, rating, category):
+    text_lower = text.lower() if text else ""
+    critical_kws = ["charged twice", "duplicate payment", "payment failed", "refund pending", "account blocked", "fraud", "double charge"]
+    high_kws = ["billing", "subscription", "membership", "charged", "fee", "refund"]
+    medium_kws = ["coupon", "discount", "save50", "promo"]
+    
+    score = 10
+    # Base rating influence
+    rat = str(rating) if rating is not None else ""
+    if rat in ("1", "2", "1.0", "2.0"):
+        score += 15
+        
+    if any(kw in text_lower for kw in critical_kws):
+        score = max(score, 95)
+        if "charged twice" in text_lower:
+            score = 98
+        elif "payment failed" in text_lower:
+            score = 92
+        return "Critical", score
+        
+    if any(kw in text_lower for kw in high_kws) or category == "Billing":
+        score = max(score, 75)
+        return "High", score
+        
+    if any(kw in text_lower for kw in medium_kws):
+        score = max(score, 55)
+        if "coupon failed" in text_lower:
+            score = 65
+        return "Medium", score
+        
+    # Default non-financial / low risk
+    if "late" in text_lower or "delay" in text_lower:
+        score = max(score, 25)
+    if rat in ("5", "5.0"):
+        score = min(score, 5)
+    return "Low", score
+
+def calculate_churn_risk(text, rating, sentiment_corrected):
+    text_lower = text.lower() if text else ""
+    leave_kws = ["never using again", "uninstalling", "switching competitor", "worst service", "deleting app", "cancel subscription", "uninstall", "delete this app", "competitor", "switch to", "cancel my"]
+    
+    score = 15
+    if sentiment_corrected == "Negative":
+        score += 25
+    rat = str(rating) if rating is not None else ""
+    if rat in ("1", "2", "1.0", "2.0"):
+        score += 20
+        
+    if any(kw in text_lower for kw in leave_kws):
+        score = max(score, 90)
+        if "deleting app" in text_lower or "uninstall" in text_lower:
+            score = 95
+        return "Likely To Leave", score
+        
+    if score >= 40 or sentiment_corrected == "Negative" or "support" in text_lower:
+        score = max(score, 60)
+        if "support never responds" in text_lower or "support ignored" in text_lower:
+            score = 75
+        return "At Risk", score
+        
+    if sentiment_corrected == "Positive":
+        score = min(score, 15)
+        
+    return "Safe", score
+
+CLUSTER_PROTOTYPES = {
+    "Payment Issues": "double charge, card charged twice, payment failed, deduction error, billing dispute, wrong amount charged, overcharged",
+    "Refund Issues": "refund pending, money not returned, refund delay, request refund, waiting for refund, refund not processed",
+    "Delivery Delays": "late delivery, food arrived late, delayed order, courier late, delivery delay, never delivered, took too long to deliver, order not received",
+    "Food Quality": "cold food, stale food, spilled drinks, item damaged, bad taste, wrong order items, food was soggy, undercooked",
+    "Login Problems": "login failure, cannot sign in, password reset, login stuck, authentication crash, app won't open, screen freeze",
+    "Support Delays": "support ignored, customer service delay, rude agent, unhelpful support, long hold, no response from support, agent was dismissive",
+    "Coupon Issues": "coupon failed, promo code not working, discount code, save50, coupon not applied, promo expired",
+    "General Feedback": "general feedback, other comments, app suggestion, app appreciation, praise, thank you, good service, excellent experience, happy with the service, satisfied customer"
+}
+
+_cluster_embeddings = None
+
+def get_cluster_embeddings():
+    global _cluster_embeddings
+    if _cluster_embeddings is None:
+        model = get_sentence_transformer_model()
+        clusters = list(CLUSTER_PROTOTYPES.keys())
+        descriptions = [CLUSTER_PROTOTYPES[c] for c in clusters]
+        embeddings = model.encode(descriptions, convert_to_tensor=True)
+        _cluster_embeddings = {c: emb for c, emb in zip(clusters, embeddings)}
+    return _cluster_embeddings
+
+def calculate_complaint_cluster(text, sentiment=None, threshold=0.35):
+    text_cleaned = text.strip() if text else ""
+    if not text_cleaned:
+        return "General Feedback", 0.0
+    
+    # Sentiment-aware guard: positive feedback mentioning support/order/delivery
+    # should not be clustered into negative complaint clusters
+    text_lower = text_cleaned.lower()
+    positive_indicators = ["thank you", "thanks", "good job", "well done", "excellent", "great service", 
+                          "amazing", "love", "fantastic", "wonderful", "satisfied", "happy", "helpful",
+                          "handled well", "handled my complaint", "resolved", "appreciate"]
+    is_positive_text = any(p in text_lower for p in positive_indicators)
+    
+    if sentiment == "Positive" or is_positive_text:
+        # Positive feedback should go to General Feedback unless it's very clearly about a specific issue
+        negative_complaint_clusters = ["Payment Issues", "Refund Issues", "Delivery Delays", 
+                                       "Food Quality", "Login Problems", "Support Delays", "Coupon Issues"]
+        
+        try:
+            from sentence_transformers import util
+            model = get_sentence_transformer_model()
+            cluster_embs = get_cluster_embeddings()
+            
+            text_emb = model.encode(text_cleaned, convert_to_tensor=True)
+            similarities = {}
+            for cluster, c_emb in cluster_embs.items():
+                sim = float(util.cos_sim(text_emb, c_emb).item())
+                similarities[cluster] = sim
+                
+            best_cluster = max(similarities, key=similarities.get)
+            confidence = similarities[best_cluster]
+            
+            # For positive text, only allow classification into complaint clusters 
+            # if confidence is very high (>0.55), otherwise route to General Feedback
+            if best_cluster in negative_complaint_clusters and confidence < 0.55:
+                gen_conf = similarities.get("General Feedback", 0)
+                return "General Feedback", int(max(gen_conf, 0.4) * 100)
+            
+            if confidence >= threshold:
+                return best_cluster, int(confidence * 100)
+                
+        except Exception:
+            pass
+            
+        return "General Feedback", 40
+        
+    try:
+        from sentence_transformers import util
+        model = get_sentence_transformer_model()
+        cluster_embs = get_cluster_embeddings()
+        
+        text_emb = model.encode(text_cleaned, convert_to_tensor=True)
+        similarities = {}
+        for cluster, c_emb in cluster_embs.items():
+            sim = float(util.cos_sim(text_emb, c_emb).item())
+            similarities[cluster] = sim
+            
+        best_cluster = max(similarities, key=similarities.get)
+        confidence = similarities[best_cluster]
+        
+        if confidence >= threshold:
+            return best_cluster, int(confidence * 100)
+            
+    except Exception:
+        pass
+        
+    # Keyword-based fallback for clusters
+    if any(k in text_lower for k in ["charged", "payment", "card", "billing", "fee"]):
+        return "Payment Issues", 50
+    elif "refund" in text_lower:
+        return "Refund Issues", 50
+    elif any(k in text_lower for k in ["late", "delay", "hour"]):
+        return "Delivery Delays", 50
+    elif any(k in text_lower for k in ["cold", "spill", "food", "taste", "drink"]):
+        return "Food Quality", 50
+    elif any(k in text_lower for k in ["login", "signin", "password", "loading"]):
+        return "Login Problems", 50
+    elif any(k in text_lower for k in ["support", "agent", "ticket", "rude"]):
+        return "Support Delays", 50
+    elif any(k in text_lower for k in ["coupon", "promo", "save50", "discount"]):
+        return "Coupon Issues", 50
+        
+    return "General Feedback", 30
+
 def generate_one_line_summary(row):
     text = row["text_cleaned"]
     category = row["category"]
@@ -636,7 +881,7 @@ def check_conflict(row):
 
 def process_single_feedback(text, rating_val=None):
     text_cleaned = text.strip()
-    category = classify_category(text_cleaned)
+    category, confidence_score, classification_method = classify_category_nlp_hybrid(text_cleaned, rating_val)
     is_sarc, sarc_conf = detect_sarcasm(text_cleaned, rating_val)
     
     score, conf = analyze_sentiment(text_cleaned)
@@ -666,6 +911,10 @@ def process_single_feedback(text, rating_val=None):
     rating_sentiment_conflict = check_conflict(row)
     summary = generate_one_line_summary(row)
     
+    rev_risk, rev_score = calculate_revenue_risk(text_cleaned, rating_val, category)
+    ch_risk, ch_score = calculate_churn_risk(text_cleaned, rating_val, sentiment_corrected)
+    comp_cluster, cluster_conf = calculate_complaint_cluster(text_cleaned, sentiment=sentiment_corrected)
+    
     return {
         "text_cleaned": text_cleaned,
         "rating": rating_val,
@@ -676,8 +925,18 @@ def process_single_feedback(text, rating_val=None):
         "needs_escalation": needs_escalation,
         "rating_sentiment_conflict": rating_sentiment_conflict,
         "one_line_summary": summary,
-        "is_sarcastic": is_sarc
+        "is_sarcastic": is_sarc,
+        "confidence_score": confidence_score,
+        "classification_method": classification_method,
+        "revenue_risk": rev_risk,
+        "revenue_risk_score": rev_score,
+        "churn_risk": ch_risk,
+        "churn_score": ch_score,
+        "complaint_cluster": comp_cluster,
+        "cluster_confidence": cluster_conf
     }
+
+
 
 def enrich_data(df):
     """Stage 3: AI Enrichment."""
@@ -692,6 +951,16 @@ def enrich_data(df):
     sarcastic_flags = []
     sarcasm_confs = []
     categories = []
+    confidence_scores = []
+    classification_methods = []
+    old_categories = []
+    
+    revenue_risks = []
+    revenue_risk_scores = []
+    churn_risks = []
+    churn_scores = []
+    complaint_clusters = []
+    cluster_confidences = []
     
     for idx, row in df.iterrows():
         text = row["text_cleaned"]
@@ -710,7 +979,33 @@ def enrich_data(df):
         sarcastic_flags.append(is_sarc)
         sarcasm_confs.append(sarc_conf)
         
-        categories.append(classify_category(text))
+        # Calculate old and new category
+        old_cat = classify_category(text)
+        old_categories.append(old_cat)
+        
+        new_cat, conf_score, method = classify_category_nlp_hybrid(text, rating)
+        categories.append(new_cat)
+        confidence_scores.append(conf_score)
+        classification_methods.append(method)
+        
+        # Calculate BI Features
+        sentiment_corrected_temp = "Negative" if is_sarc else classify_sentiment(score)
+        rat_str = str(rating).strip()
+        if rat_str in ("1.0", "2.0", "1", "2") and not is_sarc:
+            sentiment_corrected_temp = "Negative"
+        elif rat_str in ("5.0", "5") and not is_sarc:
+            sentiment_corrected_temp = "Positive"
+            
+        rev_risk, rev_score = calculate_revenue_risk(text, rating, new_cat)
+        ch_risk, ch_score = calculate_churn_risk(text, rating, sentiment_corrected_temp)
+        comp_cluster, cluster_conf = calculate_complaint_cluster(text, sentiment=sentiment_corrected_temp)
+        
+        revenue_risks.append(rev_risk)
+        revenue_risk_scores.append(rev_score)
+        churn_risks.append(ch_risk)
+        churn_scores.append(ch_score)
+        complaint_clusters.append(comp_cluster)
+        cluster_confidences.append(cluster_conf)
         
     df["sentiment_score"] = sentiment_scores
     df["sentiment_confidence"] = sentiment_confs
@@ -719,7 +1014,17 @@ def enrich_data(df):
     df["language_confidence"] = language_confs
     df["is_sarcastic"] = sarcastic_flags
     df["sarcasm_confidence"] = sarcasm_confs
+    df["old_category"] = old_categories
     df["category"] = categories
+    df["confidence_score"] = confidence_scores
+    df["classification_method"] = classification_methods
+    df["revenue_risk"] = revenue_risks
+    df["revenue_risk_score"] = revenue_risk_scores
+    df["churn_risk"] = churn_risks
+    df["churn_score"] = churn_scores
+    df["complaint_cluster"] = complaint_clusters
+    df["cluster_confidence"] = cluster_confidences
+
     
     df["sentiment_corrected"] = df.apply(
         lambda r: "Negative" if r["is_sarcastic"] else r["sentiment_label"], axis=1
@@ -1166,6 +1471,71 @@ Null counts for the mapped processing columns prior to sanitization:
 """
     return report
 
+def generate_category_evaluation_metrics(df):
+    if "old_category" not in df.columns or "category" not in df.columns:
+        return ""
+    
+    total = len(df)
+    if total == 0:
+        return "No data to evaluate."
+        
+    agreement = (df["old_category"] == df["category"]).sum()
+    agreement_pct = (agreement / total) * 100
+    
+    method_counts = df["classification_method"].value_counts()
+    method_pcts = {k: (v / total) * 100 for k, v in method_counts.items()}
+    
+    old_counts = df["old_category"].value_counts()
+    new_counts = df["category"].value_counts()
+    
+    all_cats = sorted(list(set(old_counts.index) | set(new_counts.index)))
+    
+    table_rows = []
+    for cat in all_cats:
+        o_cnt = old_counts.get(cat, 0)
+        n_cnt = new_counts.get(cat, 0)
+        o_pct = (o_cnt / total) * 100
+        n_pct = (n_cnt / total) * 100
+        table_rows.append(f"| {cat} | {o_cnt} ({o_pct:.1f}%) | {n_cnt} ({n_pct:.1f}%) |")
+        
+    crosstab = pd.crosstab(df["old_category"], df["category"])
+    
+    matrix_rows = []
+    matrix_cols = list(crosstab.columns)
+    header = "| Old \\ New | " + " | ".join(matrix_cols) + " |"
+    separator = "| :--- | " + " | ".join([":---:" for _ in matrix_cols]) + " |"
+    matrix_rows.append(header)
+    matrix_rows.append(separator)
+    for old_cat, row in crosstab.iterrows():
+        row_vals = [str(row.get(new_cat, 0)) for new_cat in matrix_cols]
+        matrix_rows.append(f"| {old_cat} | " + " | ".join(row_vals) + " |")
+        
+    report = f"""
+## 3. Category Classification Model Evaluation (NLP Upgrade)
+
+### Summary
+- **Total Records Analyzed**: {total}
+- **Category Classification Agreement (Old vs New)**: {agreement} / {total} ({agreement_pct:.2f}%)
+- **Mean Cosine Confidence Score (NLP)**: {df["confidence_score"].mean():.4f}
+
+### Classification Methods Breakdown
+"""
+    for method in ["NLP", "Rule-Based", "Hybrid"]:
+        cnt = method_counts.get(method, 0)
+        pct = method_pcts.get(method, 0.0)
+        report += f"- **{method}**: {cnt} records ({pct:.1f}%)\n"
+        
+    report += f"""
+### Category Distribution Comparison
+| Category | Old (Rule-Based Only) | New (NLP Hybrid) |
+| :--- | :---: | :---: |
+""" + "\n".join(table_rows) + """
+
+### Category Alignment Matrix
+""" + "\n".join(matrix_rows) + "\n"
+
+    return report
+
 def generate_validation_report_file(df, ai_report):
     report = f"""# AI Verification & Model Validation Report
 
@@ -1189,6 +1559,10 @@ Flag distributions for automated validation:
 - **needs_review**: {df["needs_review"].sum()} records flagged (due to low VADER confidence, rating disagreements, or non-English language).
 - **rating_sentiment_conflict**: {df["rating_sentiment_conflict"].sum()} reviews flagged where the rating directly clashed with VADER compound scores.
 """
+    
+    # Append NLP Category evaluation details
+    eval_details = generate_category_evaluation_metrics(df)
+    report += "\n---\n" + eval_details
     return report
 
 # ──────────────────────────────────────────────
@@ -1255,6 +1629,10 @@ def run_pipeline():
     print("\nRunning AI Validation Phase...")
     df_validated, ai_report = validate_ai(df_enriched)
     print(f"[OK] AI Quality Score: {ai_report['ai_quality_score']}/100")
+    
+    print("\nEvaluating Category Classification Upgrade...")
+    eval_report = generate_category_evaluation_metrics(df_validated)
+    print(eval_report)
     
     print("\nSaving Output Files...")
     cleaned_path = "cleaned_feedback.csv"
@@ -1435,11 +1813,14 @@ def run_dashboard():
         
     st.write(f"Showing **{len(filtered_df)}** matching feedbacks:")
     
-    display_cols = ["id", "source", "rating", "text_original", "category", "sentiment_corrected", "one_line_summary"]
+    display_cols = ["id", "source", "rating", "text_original", "category", "confidence_score", "classification_method", "sentiment_corrected", "one_line_summary"]
+    display_cols = [c for c in display_cols if c in filtered_df.columns]
     st.dataframe(
         filtered_df[display_cols].rename(columns={
             "text_original": "Feedback Text",
             "category": "Category",
+            "confidence_score": "NLP Confidence",
+            "classification_method": "Method",
             "sentiment_corrected": "Sentiment",
             "one_line_summary": "One-Line Summary",
             "rating": "Rating",
@@ -1466,6 +1847,8 @@ def run_dashboard():
         res_col1, res_col2, res_col3 = st.columns(3)
         with res_col1:
             st.write(f"**Category**: `{res['category']}`")
+            st.write(f"**Confidence Score**: `{res.get('confidence_score', 0.0):.3f}`")
+            st.write(f"**Classification Method**: `{res.get('classification_method', 'NLP')}`")
             st.write(f"**Sentiment**: `{res['sentiment_corrected']}`")
         with res_col2:
             st.write(f"**Severity**: `{res['severity']}`")
@@ -1502,7 +1885,16 @@ def run_dashboard():
                     "rating_sentiment_conflict": res["rating_sentiment_conflict"],
                     "urgency_score": res["priority_score"] / 10.0,
                     "one_line_summary": res["one_line_summary"],
-                    "is_sarcastic": res["is_sarcastic"]
+                    "is_sarcastic": res["is_sarcastic"],
+                    "confidence_score": res.get("confidence_score", 0.0),
+                    "classification_method": res.get("classification_method", "NLP"),
+                    "old_category": classify_category(res["text_cleaned"]),
+                    "revenue_risk": res.get("revenue_risk", "Low"),
+                    "revenue_risk_score": res.get("revenue_risk_score", 10),
+                    "churn_risk": res.get("churn_risk", "Safe"),
+                    "churn_score": res.get("churn_score", 15),
+                    "complaint_cluster": res.get("complaint_cluster", "General Feedback"),
+                    "cluster_confidence": res.get("cluster_confidence", 30)
                 })
                 
                 # Append and write back to CSV
@@ -1620,7 +2012,16 @@ if __name__ == "__main__":
             "rating_sentiment_conflict": res["rating_sentiment_conflict"],
             "urgency_score": res["priority_score"] / 10.0,
             "one_line_summary": res["one_line_summary"],
-            "is_sarcastic": res["is_sarcastic"]
+            "is_sarcastic": res["is_sarcastic"],
+            "confidence_score": res.get("confidence_score", 0.0),
+            "classification_method": res.get("classification_method", "NLP"),
+            "old_category": classify_category(res["text_cleaned"]),
+            "revenue_risk": res.get("revenue_risk", "Low"),
+            "revenue_risk_score": res.get("revenue_risk_score", 10),
+            "churn_risk": res.get("churn_risk", "Safe"),
+            "churn_score": res.get("churn_score", 15),
+            "complaint_cluster": res.get("complaint_cluster", "General Feedback"),
+            "cluster_confidence": res.get("cluster_confidence", 30)
         })
         
         # Add default values for other features

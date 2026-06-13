@@ -1,8 +1,8 @@
 # Dataset Schema Audit Report
 
-**Audit Date**: 2026-06-13 12:59  
+**Audit Date**: 2026-06-13 15:50  
 **Source Dataset File**: `data\raw\customer_feedback_raw.csv`  
-**Initial Dimensions**: 1834 rows, 5 columns  
+**Initial Dimensions**: 1382 rows, 5 columns  
 
 ---
 
@@ -21,9 +21,9 @@ The pipeline automatically audited the schema and mapped columns to the internal
 
 ## 2. Null Value Profiling
 Null counts for the mapped processing columns prior to sanitization:
-- **`feedback_text`**: 10 missing entries (0.5%)
+- **`feedback_text`**: 0 missing entries (0.0%)
 - **`rating`**: 0 missing entries (0.0%)
-- **`timestamp`**: 223 missing entries (12.2%)
+- **`timestamp`**: 179 missing entries (13.0%)
 - **`source`**: 0 missing entries (0.0%)
 - **`id`**: 0 missing entries (0.0%)
 
