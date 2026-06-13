@@ -1,0 +1,502 @@
+[
+  {
+    "id":2546,
+    "rating":null,
+    "source":"support_ticket",
+    "text_original":"App crashed during payment and then it still deducted money from my card",
+    "category":"Billing",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Billing dispute regarding service fees\/charges.",
+    "needs_review":false
+  },
+  {
+    "id":1164,
+    "rating":null,
+    "source":"app_store_review",
+    "text_original":"I was charged twice for the same order, please refund the extra amount (order #772612)",
+    "category":"Billing",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Double charge detected on card.",
+    "needs_review":false
+  },
+  {
+    "id":2124,
+    "rating":null,
+    "source":"app_store_review",
+    "text_original":"Payment failed but money got deducted from my account Agent Rahul was handling it.",
+    "category":"Billing",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Billing dispute regarding service fees\/charges.",
+    "needs_review":false
+  },
+  {
+    "id":2049,
+    "rating":null,
+    "source":"support_ticket",
+    "text_original":"Got charged for a subscription I cancelled last month. This is the first time.",
+    "category":"Billing",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Billing dispute regarding service fees\/charges.",
+    "needs_review":false
+  },
+  {
+    "id":2171,
+    "rating":2.0,
+    "source":"survey_comment",
+    "text_original":"My refund still hasn't come after 10 days, this is ridiculous",
+    "category":"Billing",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Delayed or missing refund issue.",
+    "needs_review":false
+  },
+  {
+    "id":2366,
+    "rating":1.0,
+    "source":"survey_comment",
+    "text_original":"Why is there a service fee I never agreed to on my bill. This is the first time.",
+    "category":"Billing",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Billing dispute regarding service fees\/charges.",
+    "needs_review":true
+  },
+  {
+    "id":1886,
+    "rating":5.0,
+    "source":"support_ticket",
+    "text_original":"Love this app, ordering is so smooth and fast (order #673129)",
+    "category":"Other",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive customer feedback.",
+    "needs_review":false
+  },
+  {
+    "id":1658,
+    "rating":null,
+    "source":"app_store_review",
+    "text_original":"meh",
+    "category":"Other",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Feedback: 'meh...'",
+    "needs_review":true
+  },
+  {
+    "id":2493,
+    "rating":5.0,
+    "source":"app_store_review",
+    "text_original":"Five stars, the app is fantastic and reliable",
+    "category":"Other",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive customer feedback.",
+    "needs_review":false
+  },
+  {
+    "id":2140,
+    "rating":null,
+    "source":"survey_comment",
+    "text_original":"Best delivery service in my city, never had an issue",
+    "category":"Delivery",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive delivery experience: Prompt service.",
+    "needs_review":false
+  },
+  {
+    "id":2379,
+    "rating":2.0,
+    "source":"app_store_review",
+    "text_original":"Customer care kept me on hold for 40 minutes then disconnected Agent Anil was handling it.",
+    "category":"Staff-Support",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Customer support quality complaint.",
+    "needs_review":false
+  },
+  {
+    "id":1340,
+    "rating":1.0,
+    "source":"app_store_review",
+    "text_original":"The invoice amount does not match what the app showed me. This is the third time.!!!!",
+    "category":"Billing",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Billing dispute regarding service fees\/charges.",
+    "needs_review":true
+  },
+  {
+    "id":1542,
+    "rating":1.0,
+    "source":"survey_comment",
+    "text_original":"Coupon SAVE50 did not apply at checkout and I paid full price - my groceries order in Delhi",
+    "category":"Billing",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Promo coupon failed at checkout.",
+    "needs_review":false
+  },
+  {
+    "id":2087,
+    "rating":2.0,
+    "source":"survey_comment",
+    "text_original":"App stuck on loading screen for 5 minutes then closed",
+    "category":"App Bug",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"App stuck on loading screen.",
+    "needs_review":true
+  },
+  {
+    "id":1627,
+    "rating":1.0,
+    "source":"survey_comment",
+    "text_original":"Delivery person was rude and threw the bag on the floor Agent Arjun was handling it.",
+    "category":"Delivery",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"General delivery delay or driver navigation issue.",
+    "needs_review":false
+  },
+  {
+    "id":1189,
+    "rating":1.0,
+    "source":"app_store_review",
+    "text_original":"Driver could not find my building and just cancelled - my groceries order in Mumbai",
+    "category":"Delivery",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"General delivery delay or driver navigation issue.",
+    "needs_review":true
+  },
+  {
+    "id":2146,
+    "rating":1.0,
+    "source":"support_ticket",
+    "text_original":"Order marked delivered but nothing arrived at my place. This is the fourth time.",
+    "category":"Delivery",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Order marked delivered but not received.",
+    "needs_review":true
+  },
+  {
+    "id":1989,
+    "rating":3.0,
+    "source":"support_ticket",
+    "text_original":"MEH",
+    "category":"Other",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Feedback: 'MEH...'",
+    "needs_review":true
+  },
+  {
+    "id":1590,
+    "rating":3.0,
+    "source":"support_ticket",
+    "text_original":"Got charged for a subscription I cancelled last month - my pizza order in Bangalore",
+    "category":"Billing",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Billing dispute regarding service fees\/charges.",
+    "needs_review":false
+  },
+  {
+    "id":1624,
+    "rating":2.0,
+    "source":"app_store_review",
+    "text_original":"APP KEEPS CRASHING EVERY TIME I OPEN THE CART",
+    "category":"App Bug",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Application crash during usage.",
+    "needs_review":false
+  },
+  {
+    "id":1599,
+    "rating":3.0,
+    "source":"app_store_review",
+    "text_original":"Average experience, could be better!!!!",
+    "category":"Other",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive customer feedback.",
+    "needs_review":false
+  },
+  {
+    "id":2186,
+    "rating":null,
+    "source":"support_ticket",
+    "text_original":"Five stars, the app is fantastic and reliable - my pizza order in Kolkata",
+    "category":"Other",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive customer feedback.",
+    "needs_review":false
+  },
+  {
+    "id":1397,
+    "rating":null,
+    "source":"survey_comment",
+    "text_original":"Search bar shows no results even for items that exist (order #316818)",
+    "category":"App Bug",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"App bug: UI component or page unresponsive.",
+    "needs_review":true
+  },
+  {
+    "id":1898,
+    "rating":1.0,
+    "source":"support_ticket",
+    "text_original":"FOOD WAS SPILLED ALL OVER THE BAG WHEN IT REACHED ME (ORDER #652367)",
+    "category":"Delivery",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"General delivery delay or driver navigation issue.",
+    "needs_review":false
+  },
+  {
+    "id":2540,
+    "rating":5.0,
+    "source":"app_store_review",
+    "text_original":"Fantastic service, only took two hours for cold food, amazing",
+    "category":"Delivery",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Sarcastic complaint about delivery issue: 'Fantastic service, only took two hours f...'",
+    "needs_review":false
+  },
+  {
+    "id":2315,
+    "rating":null,
+    "source":"app_store_review",
+    "text_original":"Average experience, could be better",
+    "category":"Other",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive customer feedback.",
+    "needs_review":false
+  },
+  {
+    "id":1125,
+    "rating":3.0,
+    "source":"support_ticket",
+    "text_original":"Nobody from support replied to my three emails. This is the third time.",
+    "category":"Staff-Support",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive support experience: Helpful and polite staff.",
+    "needs_review":false
+  },
+  {
+    "id":2295,
+    "rating":null,
+    "source":"app_store_review",
+    "text_original":"Waited two hours and the order was finally cancelled by the app (order #120923)",
+    "category":"Delivery",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Delayed delivery resulting in cold food.",
+    "needs_review":true
+  },
+  {
+    "id":1326,
+    "rating":3.0,
+    "source":"support_ticket",
+    "text_original":"Nobody from support replied to my three emails (order #918207)",
+    "category":"Staff-Support",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive support experience: Helpful and polite staff.",
+    "needs_review":false
+  },
+  {
+    "id":1630,
+    "rating":2.0,
+    "source":"survey_comment",
+    "text_original":"The new version drains my battery so fast Agent Sana was handling it.",
+    "category":"App Bug",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"High battery consumption reported.",
+    "needs_review":true
+  },
+  {
+    "id":1872,
+    "rating":3.0,
+    "source":"app_store_review",
+    "text_original":"It is okay, nothing special!!!!",
+    "category":"Other",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Feedback: 'It is okay, nothing special!...'",
+    "needs_review":true
+  },
+  {
+    "id":1446,
+    "rating":1.0,
+    "source":"support_ticket",
+    "text_original":"THE MAP SCREEN FREEZES AND I CANNOT PLACE AN ORDER (ORDER #403662)",
+    "category":"App Bug",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"App bug: UI component or page unresponsive.",
+    "needs_review":true
+  },
+  {
+    "id":1618,
+    "rating":1.0,
+    "source":"survey_comment",
+    "text_original":"Driver could not find my building and just cancelled (order #237606)",
+    "category":"Delivery",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"General delivery delay or driver navigation issue.",
+    "needs_review":true
+  },
+  {
+    "id":1588,
+    "rating":4.0,
+    "source":"survey_comment",
+    "text_original":"Super easy to use and quick checkout, well done team (order #488414)",
+    "category":"Other",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive customer feedback.",
+    "needs_review":false
+  },
+  {
+    "id":1775,
+    "rating":5.0,
+    "source":"app_store_review",
+    "text_original":"Great experience overall, food always fresh (order #125918)!!!!",
+    "category":"Other",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive customer feedback.",
+    "needs_review":false
+  },
+  {
+    "id":1479,
+    "rating":5.0,
+    "source":"app_store_review",
+    "text_original":"Love this app, ordering is so smooth and fast Agent Meera was handling it.",
+    "category":"Other",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive customer feedback.",
+    "needs_review":false
+  },
+  {
+    "id":1008,
+    "rating":null,
+    "source":"app_store_review",
+    "text_original":"ok i guess",
+    "category":"Other",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive customer feedback.",
+    "needs_review":true
+  },
+  {
+    "id":2034,
+    "rating":2.0,
+    "source":"app_store_review",
+    "text_original":"Why is there a service fee I never agreed to on my bill - my fruits order in Pune",
+    "category":"Billing",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Billing dispute regarding service fees\/charges.",
+    "needs_review":true
+  },
+  {
+    "id":1458,
+    "rating":3.0,
+    "source":"survey_comment",
+    "text_original":"App stuck on loading screen for 5 minutes then closed. This is the fourth time.",
+    "category":"App Bug",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"App stuck on loading screen.",
+    "needs_review":true
+  },
+  {
+    "id":1060,
+    "rating":null,
+    "source":"app_store_review",
+    "text_original":"Love this app, ordering is so smooth and fast (order #572700)",
+    "category":"Other",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive customer feedback.",
+    "needs_review":false
+  },
+  {
+    "id":2475,
+    "rating":3.0,
+    "source":"survey_comment",
+    "text_original":"Average experience, could be better",
+    "category":"Other",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive customer feedback.",
+    "needs_review":false
+  },
+  {
+    "id":1243,
+    "rating":3.0,
+    "source":"app_store_review",
+    "text_original":"Driver could not find my building and just cancelled - my sushi order in Delhi!!!!",
+    "category":"Delivery",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"General delivery delay or driver navigation issue.",
+    "needs_review":false
+  },
+  {
+    "id":1301,
+    "rating":1.0,
+    "source":"support_ticket",
+    "text_original":"Customer care kept me on hold for 40 minutes then disconnected - my fruits order in Mumbai!!!!",
+    "category":"Staff-Support",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Customer support quality complaint.",
+    "needs_review":false
+  },
+  {
+    "id":1284,
+    "rating":2.0,
+    "source":"support_ticket",
+    "text_original":"Payment failed but money got deducted from my account (order #907557)",
+    "category":"Billing",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Billing dispute regarding service fees\/charges.",
+    "needs_review":false
+  },
+  {
+    "id":1577,
+    "rating":1.0,
+    "source":"support_ticket",
+    "text_original":"Chat support gave me copy paste answers that did not help (order #363592)",
+    "category":"Staff-Support",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Customer support unresponsive or unhelpful.",
+    "needs_review":true
+  },
+  {
+    "id":2550,
+    "rating":null,
+    "source":"survey_comment",
+    "text_original":"Order came late AND I was charged a delivery fee that should have been free",
+    "category":"Billing",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive billing experience or successful refund.",
+    "needs_review":false
+  },
+  {
+    "id":2708,
+    "rating":5.0,
+    "source":"app_store_review",
+    "text_original":"Food was spilled all over the bag when it reached me",
+    "category":"Delivery",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Sarcastic complaint about delivery issue: 'Food was spilled all over the bag when i...'",
+    "needs_review":false
+  },
+  {
+    "id":1941,
+    "rating":5.0,
+    "source":"app_store_review",
+    "text_original":"Best delivery service in my city, never had an issue - my biryani order in Delhi",
+    "category":"Delivery",
+    "sentiment_corrected":"Positive",
+    "one_line_summary":"Positive delivery experience: Prompt service.",
+    "needs_review":false
+  },
+  {
+    "id":2769,
+    "rating":1.0,
+    "source":"survey_comment",
+    "text_original":"Login button does nothing on the latest update - my burger order in Hyderabad",
+    "category":"App Bug",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Login failures or unresponsive login page.",
+    "needs_review":false
+  },
+  {
+    "id":1502,
+    "rating":1.0,
+    "source":"support_ticket",
+    "text_original":"Coupon SAVE50 did not apply at checkout and I paid full price - my sushi order in Bangalore",
+    "category":"Billing",
+    "sentiment_corrected":"Negative",
+    "one_line_summary":"Promo coupon failed at checkout.",
+    "needs_review":false
+  }
+]

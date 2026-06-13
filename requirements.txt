@@ -1,0 +1,8 @@
+pandas>=2.0
+textblob>=0.17
+nltk>=3.8
+vaderSentiment>=3.3
+langdetect>=1.0
+matplotlib>=3.7
+seaborn>=0.12
+python-dateutil>=2.8
